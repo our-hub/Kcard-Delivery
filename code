@@ -693,6 +693,13 @@
       startTuto();
     }
   };
-</script>
+</script>Debug this error
+
+404 NOT_FOUND
+
+Request ID: cdg1::mlnl6-1798759848121-afb1f287db8e
+URL: https://kcard-delivery.vercel.app/
+User agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 OPR/142.0.0.0
+Docs for this error code: https://vercel.com/docs/errors/not_found
 </body>
 </html>
