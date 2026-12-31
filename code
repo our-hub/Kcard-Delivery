@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kcard Delivery - Livraison Virtuelle de Photocards</title>
+<style>
+  :root {
+    --bg-desk: #1e1b24;
+    --desk-surface: #2a2433;
+    --accent-purple: #c8b6ff;
+    --accent-pink: #ffb6c1;
+    --text-light: #f8f7ff;
+    --card-bg: #322b3d;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; background: var(--bg-desk); color: var(--text-light);
+    overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  /* HEADER & BOUTONS HAUT */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 24px; background: rgba(20, 17, 26, 0.8); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,0.1); z-index: 50;
+  }
+  .profile-area { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%; background: var(--accent-purple);
+    object-fit: cover; border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
+    color: #1e1b24; font-weight: bold;
+  }
+  .btn-tuto {
+    background: var(--accent-purple); color: #1e1b24; border: none; padding: 8px 16px;
+    border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s;
+  }
+  .btn-tuto:hover { transform: scale(1.05); }
+
+  /* BUREAU PRINCIPAL */
+  .desk-scene {
+    flex: 1; position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; padding: 20px;
+    background: radial-gradient(circle at 50% 20%, #3a314a 0%, #18141f 100%);
+  }
+
+  /* FENÊTRE & 6 POSOIRS */
+  .window-frame {
+    width: 90%; max-width: 850px; background: linear-gradient(180deg, #2d3559 0%, #5c4b7d 60%, #e09f7d 100%);
+    border: 12px solid #16131c; border-radius: 16px 16px 4px 4px; padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 40px rgba(255,255,255,0.2);
+    position: relative;
+  }
+  .window-sill {
+    background: #231d2b; height: 18px; width: 94%; max-width: 880px;
+    border-radius: 4px; margin-top: -4px; box-shadow: 0 6px 15px rgba(0,0,0,0.7);
+  }
+  .stands-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: end; min-height: 150px;
+  }
+  .stand-slot {
+    aspect-ratio: 2/3; background: rgba(255,255,255,0.12); border: 2px dashed rgba(255,255,255,0.4);
+    border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; transition: 0.2s; overflow: hidden;
+  }
+  .stand-slot:hover { background: rgba(255,255,255,0.25); transform: translateY(-4px); }
+  .stand-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* PROTECTIONS DE CARTES */
+  .sleeve-holographic { box-shadow: inset 0 0 15px rgba(255,182,193,0.8); border: 3px solid #ffb6c1 !important; }
+  .sleeve-matte { filter: contrast(0.95); border: 3px solid #a0a0a0 !important; }
+  .sleeve-glitter { box-shadow: 0 0 12px #ffd700; border: 3px solid #ffd700 !important; }
+  .sleeve-motif {
+    position: absolute; bottom: 6px; right: 6px; font-size: 16px;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; pointer-events: none;
+  }
+
+  /* DÉCOS 2D/3D SUR LE BUREAU */
+  .desk-surface {
+    width: 100%; max-width: 1000px; background: var(--desk-surface);
+    border-top: 6px solid #3c334a; border-radius: 24px 24px 0 0;
+    padding: 30px; margin-top: 20px; position: relative;
+    display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+  }
+  .decor-item {
+    position: absolute; font-size: 36px; user-select: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.5));
+  }
+  .decor-pencils { top: -28px; left: 30px; }
+  .decor-notebook { top: -20px; right: 40px; }
+
+  /* BOUTONS D'ACTION BUREAU */
+  .action-btn {
+    padding: 18px 28px; border-radius: 16px; border: none; font-size: 16px; font-weight: bold;
+    cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+  }
+  .btn-deliver { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); color: #1e1b24; }
+  .btn-album { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); color: #1e1b24; }
+  .action-btn:hover { transform: translateY(-3px); }
+
+  /* MODALES */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(10, 8, 15, 0.85);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+  }
+  .modal.active { display: flex; }
+  .modal-box {
+    background: var(--card-bg); border-radius: 20px; padding: 24px; width: 100%; max-width: 650px;
+    max-height: 90vh; overflow-y: auto; position: relative; border: 1px solid rgba(255,255,255,0.15);
+  }
+  .close-btn {
+    position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.1);
+    border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  }
+
+  /* FORMULAIRES */
+  input, select, textarea {
+    width: 100%; padding: 10px; margin: 6px 0 14px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2); background: #1e1b24; color: #fff;
+  }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin-top: 12px; }
+  .pcard {
+    aspect-ratio: 2/3; border-radius: 10px; overflow: hidden; position: relative;
+    background: #1e1b24; border: 2px solid rgba(255,255,255,0.2); cursor: pointer; transition: 0.3s;
+  }
+  .pcard img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* TUTO BLANC */
+  .white-placeholder {
+    width: 100%; height: 120px; background: #ffffff; color: #333; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 10px 0;
+    border: 2px dashed #999;
+  }
+
+  /* COLIS & DÉCHIREMENT */
+  .parcel-box {
+    width: 100%; max-width: 380px; margin: 20px auto; border-radius: 12px; padding: 20px;
+    position: relative; text-align: center; transition: 0.3s; box-shadow: 0 12px 25px rgba(0,0,0,0.5);
+  }
+  .carton-normal { background: #c69c6d; color: #2b1d0e; }
+  .carton-clair { background: #e6ccb2; color: #2b1d0e; }
+  .carton-fonce { background: #7f5539; color: #fff; }
+  .tear-strip {
+    height: 36px; background: repeating-linear-gradient(45deg, rgba(0,0,0,0.15), rgba(0,0,0,0.15) 10px, transparent 10px, transparent 20px);
+    border-top: 2px dashed #fff; border-bottom: 2px dashed #fff; margin: -20px -20px 16px -20px;
+    border-radius: 12px 12px 0 0; display: flex; align-items: center; justify-content: center;
+    cursor: grab; user-select: none; font-weight: bold; font-size: 13px;
+  }
+  .handwriting { font-family: 'Brush Script MT', cursive; font-size: 28px; margin: 10px 0; }
+  .bow { font-size: 40px; }
+
+  /* CAPTCHA */
+  .hold-btn {
+    width: 100%; padding: 14px; background: #4a3f5c; color: #fff; border: none; border-radius: 12px;
+    font-weight: bold; cursor: pointer; position: relative; overflow: hidden;
+  }
+  .hold-progress {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #8ac926; opacity: 0.5; transition: width 0.1s linear;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="profile-area" onclick="openModal('modal-profile')">
+    <img id="header-avatar" class="avatar" src="" style="display:none;">
+    <div id="header-avatar-fallback" class="avatar">?</div>
+    <div>
+      <div id="header-pseudo" style="font-weight:bold;">Invité(e)</div>
+      <div style="font-size:12px; opacity:0.7;">Cliquer pour profil / connexion</div>
+    </div>
+  </div>
+  <button class="btn-tuto" onclick="startTuto()">revoir le tuto !</button>
+</header>
+
+<main class="desk-scene">
+  <div style="text-align:center; margin-bottom:6px; font-size:13px; opacity:0.8;">
+    🪟 Fenêtre du bureau — Cliquez sur un posoir pour exposer une carte avec sa protection
+  </div>
+  <div class="window-frame">
+    <div class="stands-grid" id="window-stands"></div>
+  </div>
+  <div class="window-sill"></div>
+
+  <div class="desk-surface">
+    <div class="decor-item decor-pencils" title="Pot de crayons">🖍️✂️</div>
+    <div class="decor-item decor-notebook" title="Petit carnet">📓</div>
+
+    <button class="action-btn btn-deliver" onclick="openModal('modal-deliver')">
+      📦 Commencer une livraison
+    </button>
+    <button class="action-btn btn-album" onclick="openAlbum()">
+      📖 Mon Album & Déco
+    </button>
+  </div>
+</main>
+
+<!-- MODALE TUTO -->
+<div id="modal-tuto" class="modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('modal-tuto')">✕</button>
+    <h2>✨ Bienvenue sur Kcard Delivery !</h2>
+    <div id="tuto-content"></div>
+    <div style="display:flex; justify-content:space-between; margin-top:16px;">
+      <button onclick="closeModal('modal-tuto')" style="background:transparent; border:1px solid #fff; color:#fff; padding:8px 14px; border-radius:10px; cursor:pointer;">Passer le tuto</button>
+      <button onclick="nextTutoStep()" class="btn-tuto">Suivant ➔</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE PROFIL / CONNEXION / MOT DE PASSE OUBLIÉ -->
+<div id="modal-profile" class="modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('modal-profile')">✕</button>
+    <h2>👤 Mon Profil</h2>
+    <div id="auth-section">
+      <label>Pseudo</label>
+      <input type="text" id="auth-pseudo" placeholder="Ton pseudo">
+      <label>Mot de passe</label>
+      <input type="password" id="auth-pass" placeholder="Mot de passe">
+      <label>Pronoms (pour l'ouverture des colis)</label>
+      <select id="auth-pronoun">
+        <option value="elle">Elle</option>
+        <option value="il">Il</option>
+        <option value="iel">Iel</option>
+      </select>
+      <label>Photo de profil (optionnel)</label>
+      <input type="file" id="auth-pic" accept="image/*">
+
+      <button class="hold-btn" id="captcha-hold" onmousedown="startHold()" onmouseup="stopHold()" ontouchstart="startHold()" ontouchend="stopHold()">
+        <div class="hold-progress" id="hold-bar"></div>
+        <span id="hold-text">Maintenez le bouton 2s (Anti-robot)</span>
+      </button>
+
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="action-btn btn-album" style="flex:1; justify-content:center;" onclick="saveProfile()">S'inscrire / Se connecter</button>
+      </div>
+      <p style="text-align:center; margin-top:12px;">
+        <a href="#" style="color:var(--accent-purple);" onclick="toggleForgot(true)">Mot de passe oublié ?</a>
+      </p>
+    </div>
+
+    <div id="forgot-section" style="display:none;">
+      <h3>Réinitialiser le mot de passe</h3>
+      <label>Entrez votre pseudo (1ère fois)</label>
+      <input type="text" id="forgot-p1">
+      <label>Confirmez votre pseudo (2ème fois)</label>
+      <input type="text" id="forgot-p2">
+      <label>Nouveau mot de passe</label>
+      <input type="password" id="forgot-newpass">
+      <button class="btn-tuto" onclick="resetPassword()">Changer le mot de passe</button>
+      <button onclick="toggleForgot(false)" style="background:none; border:none; color:#ccc; margin-left:10px; cursor:pointer;">Retour</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE CRÉATION DE LIVRAISON -->
+<div id="modal-deliver" class="modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('modal-deliver')">✕</button>
+    <h2>📦 Préparer un colis de Photocards</h2>
+
+    <label>Ton prénom / surnom (expéditeur)</label>
+    <input type="text" id="del-sender" placeholder="Ex: Mina">
+
+    <label>Destinataire (Prénom ou Pseudo inscrit)</label>
+    <input type="text" id="del-recipient" placeholder="Ex: Alex">
+
+    <hr style="border-color:rgba(255,255,255,0.1);">
+    <h3>1. Ajouter des Photocards (max 100)</h3>
+    <input type="file" id="pc-file" accept="image/*">
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      <input type="text" id="pc-idol" placeholder="Idol">
+      <input type="text" id="pc-group" placeholder="Groupe">
+      <input type="text" id="pc-album" placeholder="Album / EP">
+    </div>
+    <button class="btn-tuto" onclick="addCardToParcel()">+ Ajouter la carte au colis</button>
+    <div id="parcel-cards-count" style="margin-top:8px; font-size:13px;">0 carte(s) ajoutée(s)</div>
+
+    <hr style="border-color:rgba(255,255,255,0.1);">
+    <h3>2. Bonus & Déco (Optionnel)</h3>
+    <label>Stickers pour son album (max 20)</label>
+    <input type="file" id="del-stickers" accept="image/*" multiple>
+    <label>Porte-clés pour son album (max 1)</label>
+    <input type="file" id="del-keychain" accept="image/*">
+    <label>Protections de cartes incluses (max 3)</label>
+    <select id="del-sleeve">
+      <option value="none">Aucune protection</option>
+      <option value="holographic">Protection Holographique Rose</option>
+      <option value="glitter">Protection Paillettes Dorées</option>
+      <option value="matte">Protection Mate Douce</option>
+    </select>
+    <label>Petit mot dans le colis</label>
+    <textarea id="del-note" rows="2" placeholder="Écris un petit message..."></textarea>
+
+    <hr style="border-color:rgba(255,255,255,0.1);">
+    <h3>3. Personnaliser le carton</h3>
+    <label>Texture du carton</label>
+    <select id="del-box-style">
+      <option value="carton-normal">Carton normal</option>
+      <option value="carton-clair">Carton clair</option>
+      <option value="carton-fonce">Carton foncé</option>
+    </select>
+    <label>Timbre(s) logo(s) de groupe(s)</label>
+    <input type="file" id="del-stamps" accept="image/*" multiple>
+    <label>Couleur du nœud</label>
+    <input type="color" id="del-bow-color" value="#ffb6c1">
+
+    <button class="action-btn btn-deliver" style="width:100%; justify-content:center; margin-top:12px;" onclick="generateDeliveryLink()">
+      🎀 Fermer le colis et créer le lien de livraison !
+    </button>
+    <div id="share-result" style="display:none; margin-top:14px; background:#1e1b24; padding:12px; border-radius:12px;">
+      <p style="margin:0 0 8px; font-weight:bold;">✅ Colis prêt ! Partage ce lien :</p>
+      <input type="text" id="share-url" readonly>
+      <button class="btn-tuto" onclick="copyShareUrl()">Copier le lien</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE RÉCEPTION DE COLIS -->
+<div id="modal-receive" class="modal">
+  <div class="modal-box" style="text-align:center;">
+    <h2 id="rec-title">Bravo !</h2>
+    <div id="parcel-stage">
+      <div id="parcel-visual" class="parcel-box carton-normal">
+        <div class="tear-strip" id="tear-zone" onmousemove="tearMove(event)" ontouchmove="tearMove(event)">
+          ✂️ Glisse ta souris ou ton doigt ici en ligne droite pour déchirer !
+        </div>
+        <div id="rec-stamps" style="display:flex; justify-content:flex-end; gap:6px;"></div>
+        <div class="bow" id="rec-bow">🎀</div>
+        <div class="handwriting" id="rec-handwriting">Pour toi</div>
+      </div>
+    </div>
+
+    <div id="unbox-stage" style="display:none;">
+      <div id="unbox-bonus" style="display:none;">
+        <h3 style="color:var(--accent-pink);">Après ça, tu auras tes photocards, promis ! ✨</h3>
+        <div id="bonus-items" style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:14px 0;"></div>
+        <button class="btn-tuto" onclick="showUnboxedCards()">Voir mes photocards ➔</button>
+      </div>
+      <div id="unbox-cards" style="display:none;">
+        <p id="rec-note-display" style="font-style:italic; background:rgba(255,255,255,0.1); padding:10px; border-radius:10px;"></p>
+        <div class="grid-cards" id="received-cards-grid"></div>
+        <button class="action-btn btn-album" style="width:100%; justify-content:center; margin-top:16px;" onclick="saveReceivedToAlbum()">
+          💾 Sauvegarder dans mon album (Inscription / Compte)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE ALBUM & DÉCO -->
+<div id="modal-album" class="modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('modal-album')">✕</button>
+    <h2>📖 Mon Classeur de Photocards</h2>
+    <div style="display:flex; gap:10px; margin-bottom:12px;">
+      <button class="btn-tuto" onclick="toggleAlbumDecorate()">✨ Décorer tout l'album</button>
+    </div>
+    <div id="album-deco-bar" style="display:none; background:#1e1b24; padding:10px; border-radius:12px; margin-bottom:12px;">
+      <label>Couleur de couverture du classeur :</label>
+      <input type="color" id="album-color-picker" onchange="changeAlbumColor(this.value)">
+      <div id="unlocked-stickers-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    </div>
+    <div id="album-container" style="padding:14px; border-radius:14px; background:#251f2e; min-height:200px;">
+      <div class="grid-cards" id="album-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE CHOIX CARTE POUR POSOIR FENÊTRE -->
+<div id="modal-stand-pick" class="modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('modal-stand-pick')">✕</button>
+    <h3>🪟 Exposer une photocard devant la fenêtre</h3>
+    <label>Choisir une protection :</label>
+    <select id="stand-sleeve-choice">
+      <option value="">Sans protection</option>
+      <option value="sleeve-holographic">Holographique Rose</option>
+      <option value="sleeve-glitter">Paillettes Dorées</option>
+      <option value="sleeve-matte">Mate Douce</option>
+    </select>
+    <label>Motif 3D monochrome :</label>
+    <select id="stand-motif-choice">
+      <option value="">Aucun motif</option>
+      <option value="🤍">Cœur blanc 3D</option>
+      <option value="⭐">Étoile 3D</option>
+      <option value="🦋">Papillon 3D</option>
+    </select>
+    <p>Clique sur une carte de ton album :</p>
+    <div class="grid-cards" id="stand-pick-grid"></div>
+  </div>
+</div>
+
+<script>
+  let state = JSON.parse(localStorage.getItem('kcard_state')) || {
+    user: null,
+    cards: [],
+    stickers: [],
+    keychains: [],
+    stands: [null, null, null, null, null, null],
+    albumColor: '#251f2e',
+    tutoDone: false
+  };
+
+  let tempParcelCards = [];
+  let incomingParcel = null;
+  let currentStandIndex = 0;
+  let holdTimer = null;
+  let captchaVerified = false;
+  let tutoStep = 0;
+
+  function saveState() {
+    localStorage.setItem('kcard_state', JSON.stringify(state));
+    renderUI();
+  }
+
+  function renderUI() {
+    if (state.user) {
+      document.getElementById('header-pseudo').textContent = state.user.pseudo;
+      if (state.user.avatar) {
+        document.getElementById('header-avatar').src = state.user.avatar;
+        document.getElementById('header-avatar').style.display = 'block';
+        document.getElementById('header-avatar-fallback').style.display = 'none';
+      }
+    }
+    const standsDiv = document.getElementById('window-stands');
+    standsDiv.innerHTML = '';
+    state.stands.forEach((slot, i) => {
+      const el = document.createElement('div');
+      el.className = 'stand-slot ' + (slot ? slot.sleeve : '');
+      if (slot) {
+        el.innerHTML = `<img src="${slot.img}"><span class="sleeve-motif">${slot.motif || ''}</span>`;
+      } else {
+        el.innerHTML = `<span style="font-size:20px;">+</span><span style="font-size:10px;">Posoir ${i+1}</span>`;
+      }
+      el.onclick = () => openStandPicker(i);
+      standsDiv.appendChild(el);
+    });
+  }
+
+  /* TUTO AVEC IMAGES BLANCHES */
+  const tutoSteps = [
+    { title: "1. Préparer les photocards", text: "Téléverse tes photocards (max 100) en précisant l'Idol, le Groupe et l'Album.", whiteLabel: "Exemple : Image blanche Photocard (Idol / Groupe / Album)" },
+    { title: "2. Ajouter des bonus", text: "Ajoute jusqu'à 20 stickers et 1 porte-clés pour décorer l'album du destinataire.", whiteLabel: "Exemple : Image blanche Stickers & Porte-clés" },
+    { title: "3. Personnaliser le colis", text: "Choisis la couleur du carton, ajoute les timbres logos, écris le prénom et mets un nœud !", whiteLabel: "Exemple : Image blanche Timbres logos & Carton" }
+  ];
+
+  function startTuto() {
+    tutoStep = 0;
+    renderTuto();
+    openModal('modal-tuto');
+  }
+  function renderTuto() {
+    const s = tutoSteps[tutoStep];
+    document.getElementById('tuto-content').innerHTML = `
+      <h3>${s.title}</h3>
+      <p>${s.text}</p>
+      <div class="white-placeholder">${s.whiteLabel}</div>
+    `;
+  }
+  function nextTutoStep() {
+    tutoStep++;
+    if (tutoStep >= tutoSteps.length) {
+      state.tutoDone = true;
+      saveState();
+      closeModal('modal-tuto');
+    } else {
+      renderTuto();
+    }
+  }
+
+  /* MODALES */
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+  /* CAPTCHA & AUTH */
+  function startHold() {
+    let width = 0;
+    const bar = document.getElementById('hold-bar');
+    holdTimer = setInterval(() => {
+      width += 5;
+      bar.style.width = width + '%';
+      if (width >= 100) {
+        clearInterval(holdTimer);
+        captchaVerified = true;
+        document.getElementById('hold-text').textContent = "✅ Humain vérifié !";
+      }
+    }, 100);
+  }
+  function stopHold() {
+    if (!captchaVerified) {
+      clearInterval(holdTimer);
+      document.getElementById('hold-bar').style.width = '0%';
+    }
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function saveProfile() {
+    if (!captchaVerified) return alert("Maintiens d'abord le bouton anti-robot !");
+    const pseudo = document.getElementById('auth-pseudo').value.trim();
+    const pass = document.getElementById('auth-pass').value;
+    const pronoun = document.getElementById('auth-pronoun').value;
+    if (!pseudo || !pass) return alert("Remplis ton pseudo et mot de passe !");
+    let avatar = state.user?.avatar || '';
+    const picFile = document.getElementById('auth-pic').files[0];
+    if (picFile) avatar = await fileToBase64(picFile);
+    state.user = { pseudo, pass, pronoun, avatar };
+    saveState();
+    closeModal('modal-profile');
+  }
+
+  function toggleForgot(show) {
+    document.getElementById('auth-section').style.display = show ? 'none' : 'block';
+    document.getElementById('forgot-section').style.display = show ? 'block' : 'none';
+  }
+  function resetPassword() {
+    const p1 = document.getElementById('forgot-p1').value.trim();
+    const p2 = document.getElementById('forgot-p2').value.trim();
+    const np = document.getElementById('forgot-newpass').value;
+    if (!p1 || p1 !== p2) return alert("Les deux pseudos doivent être identiques !");
+    if (!state.user) state.user = { pseudo: p1, pass: np, pronoun: 'iel', avatar: '' };
+    else state.user.pass = np;
+    saveState();
+    alert("Mot de passe mis à jour !");
+    toggleForgot(false);
+  }
+
+  /* CRÉATION LIVRAISON */
+  async function addCardToParcel() {
+    if (tempParcelCards.length >= 100) return alert("Maximum 100 cartes par colis !");
+    const file = document.getElementById('pc-file').files[0];
+    if (!file) return alert("Sélectionne une image de photocard !");
+    const img = await fileToBase64(file);
+    tempParcelCards.push({
+      img,
+      idol: document.getElementById('pc-idol').value || 'Idol',
+      group: document.getElementById('pc-group').value || 'Groupe',
+      album: document.getElementById('pc-album').value || 'Album'
+    });
+    document.getElementById('parcel-cards-count').textContent = `${tempParcelCards.length} carte(s) ajoutée(s)`;
+    document.getElementById('pc-file').value = '';
+  }
+
+  async function generateDeliveryLink() {
+    if (tempParcelCards.length === 0) return alert("Ajoute au moins une photocard !");
+    const stickers = [];
+    for (let f of Array.from(document.getElementById('del-stickers').files).slice(0, 20)) {
+      stickers.push(await fileToBase64(f));
+    }
+    const kcFile = document.getElementById('del-keychain').files[0];
+    const keychain = kcFile ? await fileToBase64(kcFile) : null;
+
+    const parcelData = {
+      sender: document.getElementById('del-sender').value || 'Un(e) ami(e)',
+      recipient: document.getElementById('del-recipient').value || 'Toi',
+      pronoun: state.user?.pronoun || 'iel',
+      cards: tempParcelCards,
+      stickers,
+      keychain,
+      note: document.getElementById('del-note').value,
+      boxStyle: document.getElementById('del-box-style').value,
+      bowColor: document.getElementById('del-bow-color').value
+    };
+
+    const encoded = btoa(encodeURIComponent(JSON.stringify(parcelData)));
+    const url = `${window.location.origin}${window.location.pathname}#colis=${encoded}`;
+    document.getElementById('share-url').value = url;
+    document.getElementById('share-result').style.display = 'block';
+  }
+
+  function copyShareUrl() {
+    const inp = document.getElementById('share-url');
+    inp.select();
+    navigator.clipboard.writeText(inp.value);
+    alert("Lien copié ! Envoie-le à ton ami(e) !");
+  }
+
+  /* RÉCEPTION & DÉCHIREMENT */
+  let tearProgress = 0;
+  function checkIncomingParcel() {
+    if (window.location.hash.startsWith('#colis=')) {
+      try {
+        const raw = window.location.hash.replace('#colis=', '');
+        incomingParcel = JSON.parse(decodeURIComponent(atob(raw)));
+        document.getElementById('rec-title').textContent =
+          `Bravo ! ${incomingParcel.sender} t’a envoyé un paquet photocards ! Ouvre-le pour savoir quelle photocard ${incomingParcel.pronoun} t'a envoyé en déchirant le haut du paquet en faisant une ligne droite avec ta souris ou ton doigt !`;
+        const box = document.getElementById('parcel-visual');
+        box.className = 'parcel-box ' + incomingParcel.boxStyle;
+        document.getElementById('rec-handwriting').textContent = incomingParcel.recipient;
+        document.getElementById('rec-bow').style.color = incomingParcel.bowColor;
+        openModal('modal-receive');
+      } catch(e) { console.error(e); }
+    }
+  }
+
+  function tearMove(e) {
+    if (e.buttons === 1 || e.type === 'touchmove') {
+      tearProgress += 10;
+      if (tearProgress >= 100) {
+        document.getElementById('parcel-stage').style.display = 'none';
+        document.getElementById('unbox-stage').style.display = 'block';
+        if ((incomingParcel.stickers && incomingParcel.stickers.length) || incomingParcel.keychain) {
+          document.getElementById('unbox-bonus').style.display = 'block';
+          const bDiv = document.getElementById('bonus-items');
+          bDiv.innerHTML = '';
+          incomingParcel.stickers.forEach(s => bDiv.innerHTML += `<img src="${s}" style="width:60px;height:60px;object-fit:contain;">`);
+          if (incomingParcel.keychain) bDiv.innerHTML += `<img src="${incomingParcel.keychain}" style="width:70px;height:70px;object-fit:contain;">`;
+        } else {
+          showUnboxedCards();
+        }
+      }
+    }
+  }
+
+  function showUnboxedCards() {
+    document.getElementById('unbox-bonus').style.display = 'none';
+    document.getElementById('unbox-cards').style.display = 'block';
+    document.getElementById('rec-note-display').textContent = incomingParcel.note ? `💌 Mot : "${incomingParcel.note}"` : '';
+    const grid = document.getElementById('received-cards-grid');
+    grid.innerHTML = '';
+    incomingParcel.cards.forEach(c => {
+      grid.innerHTML += `<div class="pcard"><img src="${c.img}"><div style="position:absolute;bottom:0;background:rgba(0,0,0,0.7);width:100%;font-size:11px;padding:4px;">${c.idol} (${c.group})</div></div>`;
+    });
+  }
+
+  function saveReceivedToAlbum() {
+    state.cards.push(...incomingParcel.cards);
+    if (incomingParcel.stickers) state.stickers.push(...incomingParcel.stickers);
+    if (incomingParcel.keychain) state.keychains.push(incomingParcel.keychain);
+    saveState();
+    window.location.hash = '';
+    closeModal('modal-receive');
+    if (!state.user) openModal('modal-profile');
+    else alert("Cartes sauvegardées dans ton album !");
+  }
+
+  /* ALBUM & FENÊTRE */
+  function openAlbum() {
+    const grid = document.getElementById('album-grid');
+    document.getElementById('album-container').style.background = state.albumColor;
+    grid.innerHTML = state.cards.length ? '' : '<p>Aucune photocard reçue pour le moment.</p>';
+    state.cards.forEach(c => {
+      grid.innerHTML += `<div class="pcard" onclick="alert('${c.idol} - ${c.group} (${c.album})')"><img src="${c.img}"></div>`;
+    });
+    openModal('modal-album');
+  }
+
+  function toggleAlbumDecorate() {
+    const bar = document.getElementById('album-deco-bar');
+    bar.style.display = bar.style.display === 'none' ? 'block' : 'none';
+  }
+  function changeAlbumColor(val) {
+    state.albumColor = val;
+    document.getElementById('album-container').style.background = val;
+    saveState();
+  }
+
+  function openStandPicker(index) {
+    currentStandIndex = index;
+    const grid = document.getElementById('stand-pick-grid');
+    grid.innerHTML = state.cards.length ? '' : '<p>Reçois ou ajoute d\'abord des cartes dans ton album !</p>';
+    state.cards.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'pcard';
+      div.innerHTML = `<img src="${c.img}">`;
+      div.onclick = () => {
+        state.stands[currentStandIndex] = {
+          img: c.img,
+          sleeve: document.getElementById('stand-sleeve-choice').value,
+          motif: document.getElementById('stand-motif-choice').value
+        };
+        saveState();
+        closeModal('modal-stand-pick');
+      };
+      grid.appendChild(div);
+    });
+    openModal('modal-stand-pick');
+  }
+
+  window.onload = () => {
+    renderUI();
+    checkIncomingParcel();
+    if (!state.tutoDone && !window.location.hash.startsWith('#colis=')) {
+      startTuto();
+    }
+  };
+</script>
+</body>
+</html>
